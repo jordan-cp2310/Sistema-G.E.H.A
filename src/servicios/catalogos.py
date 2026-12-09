@@ -120,7 +120,23 @@ class ServicioCatalogos:
             self.repositorios[tipo].eliminar(codigo)
             self._auditar("Eliminar registro", tipo, codigo)
 
+    def duplicar_materia(self, origen, codigo, nombre=None):
+        with self.transaccion():
+            self.sesion.exigir("materias")
+            materia = self.constructor.obtener("materias", origen)
+            copia = materia.duplicar(codigo, nombre)
+            self.repositorios["materias"].guardar({
+                "codigo": copia.codigo, "nombre": copia.nombre, "nivel": copia.nivel,
+                "horas_teoria": copia.horas_teoria, "horas_practica": copia.horas_practica,
+            })
+            self._auditar("Duplicar materia", "materias", f"{materia.codigo} → {copia.codigo}")
+            return copia
 
+    def estimar_paralelos(self, demanda, cupo):
+        self.sesion.exigir("materias")
+        demanda = entero_positivo(demanda, "Demanda")
+        cupo = entero_positivo(cupo, "Cupo por paralelo")
+        return (demanda + cupo - 1) // cupo
 
     def _auditar(self, accion, tipo, codigo):
         if self.administracion is not None:
