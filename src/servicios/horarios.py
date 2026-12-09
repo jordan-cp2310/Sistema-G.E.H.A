@@ -162,6 +162,18 @@ class ServicioHorarios:
     def agregar_tutoria(self, datos, codigo_anterior=None):
         return self.guardar_clase(dict(datos, tipo="tutoria"), codigo_anterior)
 
+    def sugerir_opciones(self, datos, codigo_anterior=None, prioridad="docente"):
+        self.sesion.exigir("materias")
+        if codigo_anterior is not None:
+            codigo_anterior = codigo_valido(codigo_anterior)
+        d, horario, propuesta, existentes, modelos = self._contexto(datos, codigo_anterior, parcial=True)
+        profesores = self._recursos("profesores", modelos)
+        profesores = [persona for persona in profesores if persona.puede_dar_materia(propuesta.materia.codigo)]
+        aulas = self._recursos("espacios", modelos)
+        bloques = self._recursos("bloques", modelos)
+        if propuesta.bloque_horario is not None:
+            bloques = [bloque for bloque in bloques if bloque.duracion == propuesta.duracion]
+        return self.sugerencias.sugerir(d, propuesta, horario, existentes, profesores, aulas, bloques, prioridad)
 
     def _recursos(self, tipo, modelos):
         return [self._obtener(tipo, fila["codigo"], modelos) for fila in self.catalogos.listar(tipo)]
@@ -214,6 +226,19 @@ class ServicioHorarios:
                 conflictos.append((propuesta.codigo, str(error)))
         return conflictos
 
+    def diagnostico(self, codigo):
+        self.sesion.exigir("materias")
+        horario = self._horario(codigo)
+        modelos = {}
+        filas = self._filas_clases(horario.codigo)
+        clases = [self._clase(fila, modelos) for fila in filas]
+        paralelos = self._paralelos(horario, modelos)
+        carga = self._carga(paralelos, clases, modelos)
+        carga["paralelos"] = [grupo.codigo for grupo in paralelos]
+        carga["sin_oferta"] = [grupo.codigo for grupo in paralelos if not grupo.materias]
+        carga["conflictos"] = self._conflictos(horario, clases, modelos) if horario.estado == "borrador" else []
+        carga["cambios"] = comparar_versiones(self._filas_clases(horario.origen), filas) if horario.origen else []
+        return carga
 
 
 
