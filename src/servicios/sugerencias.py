@@ -46,8 +46,7 @@ class Sugerencias:
             clase.cambiar_aula(aula)
             clase.cambiar_bloque(bloque)
             try:
-                horario.revisar_reglas(clase, existentes)
-                horario.revisar_cruces(clase, existentes)
+                horario.validar_asignacion(clase, existentes)
             except ValueError:
                 continue
             resultado.append({"profesor": profesor.codigo, "aula": aula.codigo, "bloque_horario": bloque.codigo,
