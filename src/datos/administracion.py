@@ -75,5 +75,6 @@ class AdministracionSQLite:
                 copia.execute("SELECT fecha,usuario,accion,detalle FROM bitacora LIMIT 0")
                 copia.execute("SELECT clave,valor FROM configuracion LIMIT 0")
                 copia.backup(self.conexion.conexion)
+                self.conexion.preparar_bandeja()
         except (OSError, sqlite3.Error) as error:
             raise ValueError("No se pudo restaurar esta copia de GEHA.") from error
