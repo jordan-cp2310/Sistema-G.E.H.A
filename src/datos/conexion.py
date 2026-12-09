@@ -18,9 +18,16 @@ class ConexionSQLite:
                 raise ValueError("Esta base requiere una versión más reciente de GEHA.")
             self.conexion.executescript(SQL + TABLAS_HORARIOS)
             self._migrar()
+            self.preparar_bandeja()
         except Exception:
             self.conexion.close()
             raise
+
+    def preparar_bandeja(self):
+        self.conexion.execute("""CREATE TABLE IF NOT EXISTS notificaciones(
+                id INTEGER PRIMARY KEY, usuario INTEGER NOT NULL REFERENCES usuarios(codigo),
+                horario TEXT NOT NULL, estado TEXT NOT NULL, fecha TEXT NOT NULL
+            )""")
 
     def _migrar(self):
         db = self.conexion
