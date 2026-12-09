@@ -98,7 +98,29 @@ class ServicioAcceso:
             self.usuarios.cambiar_clave(codigo, self.seguridad.proteger(nueva))
             self._auditar("Restablecer contraseña", fila["cuenta"])
 
+    def configuracion(self):
+        self.sesion.exigir("usuarios")
+        return self.administracion.leer_configuracion()
 
+    def cambiar_configuracion(self, institucion, campus):
+        with self.transaccion():
+            self.sesion.exigir("usuarios")
+            institucion = texto_obligatorio(institucion, "Institución")
+            campus = texto_obligatorio(campus, "Campus")
+            self.administracion.guardar_configuracion(institucion, campus)
+            self._auditar("Cambiar configuración", f"{institucion} / {campus}")
 
+    def bitacora(self):
+        self.sesion.exigir("usuarios")
+        return self.administracion.listar_bitacora()
 
+    def guardar_copia(self, ruta):
+        self.sesion.exigir("usuarios")
+        self.administracion.guardar_copia(ruta)
+        self._auditar("Crear respaldo", "Copia local guardada")
 
+    def recuperar_copia(self, ruta):
+        self.sesion.exigir("usuarios")
+        self.administracion.recuperar_copia(ruta)
+        self.cerrar_sesion()
+        self.administracion.registrar(None, "Recuperar respaldo", "Base local restaurada")
