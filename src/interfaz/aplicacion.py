@@ -18,7 +18,7 @@ class Aplicacion(ttk.Frame):
         self.tema = tema
         self.raiz = raiz
         self.pack(fill="both",expand=True)
-        raiz.title("GEHA v2.1 · Oferta académica y planificación asistida")
+        raiz.title("GEHA v2.2 · Oferta académica y planificación asistida")
         ancho = min(1280, raiz.winfo_screenwidth() - 40)
         alto = min(830, raiz.winfo_screenheight() - 85)
         raiz.geometry(f"{max(970, ancho)}x{max(660, alto)}")
@@ -51,6 +51,9 @@ class Aplicacion(ttk.Frame):
                 ttk.Button(self.lateral,text="Oferta académica",style="Sidebar.TButton",command=self.mostrar_oferta).pack(fill="x",pady=4)
                 ttk.Button(self.lateral,text="Recursos",style="Sidebar.TButton",command=self.mostrar_recursos).pack(fill="x",pady=4)
                 ttk.Button(self.lateral,text="Horarios",style="Sidebar.TButton",command=self.mostrar_horarios).pack(fill="x",pady=4)
+        if usuario is not None:
+            ttk.Button(self.lateral, text="Notificaciones", style="Sidebar.TButton",
+                       command=self.mostrar_notificaciones).pack(fill="x", pady=4)
         pie = ttk.Frame(self.lateral,style="Sidebar.TFrame")
         pie.pack(side="bottom",fill="x")
         self.boton_tema = ttk.Button(pie,style="Sidebar.TButton",command=self.cambiar_tema)
@@ -71,6 +74,24 @@ class Aplicacion(ttk.Frame):
             contexto.pack(fill="x", pady=(0, 16))
             ttk.Label(contexto, text=facultad.upper(), style="Accent.TLabel", wraplength=660).pack(side="left")
             ttk.Label(contexto, text="ASISTIDO · DECISIÓN HUMANA", style="Muted.TLabel").pack(side="right")
+
+    def mostrar_notificaciones(self):
+        from tkinter import Toplevel
+        ventana = Toplevel(self)
+        ventana.title("Notificaciones de horarios")
+        ventana.transient(self.raiz)
+        panel = ttk.Frame(ventana, padding=18)
+        panel.pack(fill="both", expand=True)
+        ttk.Label(panel, text="Cambios de estado", style="Titulo.TLabel").pack(anchor="w")
+        filas = self.horarios.listar_notificaciones()
+        tabla = ttk.Treeview(panel, columns=("horario", "estado", "fecha"), show="headings")
+        for clave, titulo in (("horario", "Horario"), ("estado", "Estado"), ("fecha", "Fecha (UTC)")):
+            tabla.heading(clave, text=titulo)
+        for fila in filas:
+            tabla.insert("", "end", values=(fila["horario"], fila["estado"], fila["fecha"]))
+        tabla.pack(fill="both", expand=True, pady=8)
+        if not filas:
+            ttk.Label(panel, text="Todavía no tienes notificaciones.").pack(anchor="w")
 
     def texto_tema(self):
         if self.tema.nombre == "claro":
