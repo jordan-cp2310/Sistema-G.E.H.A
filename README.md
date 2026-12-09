@@ -1,116 +1,107 @@
-# G.E.H.A. — Gestión de Horarios Académicos
+# Novedades de GEHA v2.2
 
-Proyecto académico de Programación Orientada a Objetos, tercer semestre de
-Ingeniería en Software de la ULEAM. El repositorio conserva el nombre del sistema es **G.E.H.A.**
+Al guardar una sesión con un cruce, GEHA abre un panel con el conflicto, el bloque
+y las alternativas válidas. Aplicar una alternativa actualiza el formulario.
+Guardar vuelve a validar y confirma la sesión.
 
-## Avance 01: acceso y catálogo de materias
+| Patrón | Dónde se aplica |
+|---|---|
+| Observer | Una aprobación o un paso a histórico publica CambioHorario. Los observadores registran avisos para administración, coordinación y planificadores con alcance al horario. Se consultan desde Notificaciones. |
+| Cadena de responsabilidad | Alcance, docente, jornada, espacio, carga y apoyo se validan sucesivamente. Si un eslabón falla, detiene la asignación. La validación de cruces conserva el detalle del recurso y la sesión conflictiva. |
+| Strategy | Conservar docente, conservar bloque y elegir el primer bloque disponible cambian el orden de las propuestas válidas de una sesión. El encargado toma la decisión y construye el horario por sesiones. |
 
-Este primer avance establece la estructura del programa y un recorrido funcional
-con datos guardados. Corresponde al alcance inicial solicitado no es una medición exacta del proyecto ni una consigna atribuida
-al profesor. **Todavía no crea horarios.**
+Para reproducir el choque en una demo nueva, entra con `plan` y abre
+**Horarios → Asignaciones**. Selecciona `SW-3A` y crea una sesión `POO-P` con
+materia `POO`, paralelo `3A`, tipo práctica, docente `DOC1`, espacio `LAB1`
+y bloque `LU08`. Guarda para ver el cruce con `POO-T`.
+Selecciona una alternativa y pulsa **Aplicar a formulario**. El siguiente guardado
+confirma la sesión.
 
-### Funciones terminadas
+La publicación corresponde a la aprobación interna existente. Las notificaciones
+se guardan en SQLite dentro de la misma transacción. La bandeja no envía correo.
+El informe y el UML incluidos corresponden a la entrega académica v2.1.
 
-- Configuración del administrador en la primera apertura, sin cuentas predefinidas.
-- Inicio y cierre de sesión; rechazo de claves incorrectas y cuentas inactivas.
-- Administrador: crear y desactivar cuentas de planificadores.
-- Planificador: registrar, consultar, modificar y eliminar materias con confirmación.
-- Validación de campos, códigos únicos, niveles y horas.
-- Persistencia SQLite y contraseñas protegidas con sal y PBKDF2-HMAC-SHA256.
-- Verificación de permisos en cada acción del sistema, además de la interfaz.
+# G.E.H.A. v2.1
 
-## Cómo ejecutar
+Gestión y Elaboración de Horarios Académicos. Aplicación de escritorio para planificar una semana académica en un campus. El planificador elige las sesiones. GEHA valida las asignaciones y ofrece alternativas entre los recursos registrados.
 
-Abre la carpeta del repositorio en Visual Studio Code y ejecuta en su terminal:
+## Abrir en Windows
 
-```powershell
-python main.py
-```
-
-Si Windows reconoce Python como `py`, utiliza `py main.py`.
-La base se crea en `data/geha.db`, siempre junto al proyecto aunque se inicie
-desde otra carpeta. No se reemplaza durante el arranque y no se sube a GitHub.
-El código descargado en otra PC comienza con su propia base vacía.
-
-### Primera apertura
-
-1. Escribe el nombre y la cuenta del administrador y una contraseña de al menos
-   ocho caracteres. Repite la contraseña y pulsa **Crear administrador**.
-2. Inicia sesión con esa cuenta.
-3. Crea una cuenta de planificador con datos ficticios para la demostración.
-4. Cierra sesión y entra con el planificador para acceder a las materias.
-
-La configuración inicial deja de estar disponible cuando existe una cuenta.
-El administrador gestiona accesos; la edición académica corresponde al planificador.
-No hay registro público, recuperación de contraseña ni cuentas de estudiantes
-o profesores en esta etapa. Guarda tus claves de demostración en un lugar seguro.
-
-## Estructura y responsabilidades
-
-```text
-AcademiSync/
-├── main.py                     # Punto de entrada
-├── src/
-│   ├── modelos/
-│   │   ├── materia.py          # Datos y reglas de una materia
-│   │   └── usuario.py          # Usuario y sus dos tipos concretos
-│   ├── datos/
-│   │   └── base_datos.py       # Consultas y transacciones SQLite
-│   ├── interfaz/
-│   │   └── aplicacion.py       # Ventanas, formularios y tabla
-│   ├── sistema.py             # Sesión, permisos y casos de uso
-│   └── seguridad.py           # Protección y comprobación de claves
-├── docs/                      # Alcance, decisiones y guía de exposición
-├── diagrams/                  # Diagramas originales conservados
-├── diagramas/                 # Carpeta inicial del equipo conservada
-├── tests/                     # Pruebas con bases temporales
-└── data/                      # Datos locales; excluidos de Git
-```
-
-Los archivos `__init__.py` identifican los paquetes de Python. La explicación
-de las clases y de cómo crecerá esta estructura está en
-[la guía de POO](docs/guia_poo.md).
-
-## Demostración para el profesor
-
-1. Abre la aplicación y realiza el acceso inicial descrito arriba.
-2. Como planificador registra `POO-03`, `Programación Orientada a Objetos`,
-   nivel `3`, teoría `2`, práctica `2`. La tabla mostrará un total de `4` horas.
-3. Pulsa **Nueva / limpiar** e intenta repetir `POO-03`: debe rechazarlo.
-4. Selecciona la fila, cambia las horas de teoría a `3` y guarda: total `5`.
-5. Cierra la ventana y ejecuta otra vez `python main.py`. Inicia sesión y
-   comprueba que la materia sigue guardada.
-6. Selecciona la materia, pulsa **Eliminar** y confirma.
-7. Entra como administrador, desactiva el planificador y comprueba que esa
-   cuenta ya no puede iniciar sesión.
-
-En una nueva exposición puedes crear otro planificador: la reactivación no se
-incluye en este avance. Los códigos de materia se guardan en mayúsculas; al editar
-puedes cambiarlos siempre que no coincidan con otro registro.
-
-## Comprobaciones
+Descomprime el ZIP completo y abre una terminal en la carpeta que contiene `main.py`. Necesitas Python 3.10 o superior con Tkinter. ReportLab se usa para exportar PDF.
 
 ```powershell
-python -m unittest discover -s tests -v
+py -m pip install -r requirements.txt
+py main.py
 ```
 
-Ocho pruebas automatizadas cubren el dominio, autenticación, permisos, registro,
-edición, duplicados, persistencia, eliminación y el recorrido de widgets Tkinter.
-No cambian la base real. La prueba de interfaz necesita un entorno que permita
-crear ventanas y simula la respuesta de los diálogos; no sustituye una inspección
-visual humana. Para probar solo la lógica sin escritorio:
+Si tu instalación utiliza el comando `python`, sustituye `py` por `python`. En Linux suele utilizarse `python3` y Tkinter puede requerir el paquete correspondiente a tu distribución.
+
+En la primera apertura crea el administrador. Luego inicia sesión, crea una cuenta de planificador y accede con ella. Cuando ya exista una facultad, el administrador puede vincular el planificador desde **Cuentas → Asignar facultad**. La base de trabajo se guarda en `data/geha.db`.
+
+## Demostración
 
 ```powershell
-python -m unittest discover -s tests -p test_avance.py -v
+py main.py --demo
 ```
 
-## Próximas etapas
+| Rol | Cuenta | Contraseña de demostración |
+| --- | --- | --- |
+| Planificador | `plan` | `PlanGeha2026` |
+| Otra facultad | `plan_otra` | `OtraGeha2026` |
+| Coordinación institucional | `coord` | `CoordGeha2026` |
+| Administrador | `admin` | `AdminGeha2026` |
 
-1. Incorporar `Carrera` y su colección de materias, después `Paralelo` y `Profesor`.
-2. Registrar aulas, laboratorios, periodos y disponibilidad.
-3. Implementar `BloqueHorario`, `Clase` y `Horario`, con revisión de cruces.
-4. Añadir sugerencias, tutorías, revisiones, registro de aprobación institucional,
-   exportación y respaldos.
+La demostración usa `data/geha_demo.db` y se inicializa al abrirla por primera vez. Incluye un borrador con la teoría de POO ubicada y una hora práctica pendiente. El recorrido de exposición está en [Demostración](docs/demostracion.md).
 
-La planificación será asistida: el planificador decide y el sistema comprueba.
-No se implementan clases vacías ni botones que aparenten esas funciones futuras.
+## Mejoras de la versión 2.1
+
+- Panel con paralelos, borradores, horas pendientes y versiones aprobadas.
+- Contexto de facultad visible y navegación con sección activa.
+- Asignaciones con formulario y sesiones en paneles separados; los botones permanecen visibles al desplazar el formulario.
+- Selectores con código y nombre; materias según paralelo y docentes según materia.
+- Sugerencias con explicación de los recursos que conservan. Aplicar rellena el formulario; Guardar confirma.
+- Revisión con porcentaje de cobertura y calendario gráfico con carriles para sesiones simultáneas.
+- Filtros plegables para dar más espacio al calendario. Consulta tabular disponible como alternativa.
+- Alcance comprobado en los servicios, incluso si se intenta utilizar directamente el código de otra facultad.
+
+### Facultades y recursos institucionales
+
+Cada planificador adscrito consulta y modifica carreras, paralelos y horarios de su facultad. Los recursos, materias, periodos y bloques son catálogos institucionales compartidos. Las colisiones y cargas se validan entre facultades del mismo periodo. Si un recurso ya se usa en un horario de otra facultad, su edición se reserva a coordinación institucional.
+
+Una cuenta de planificador **sin facultad asignada tiene alcance institucional**. Se conserva para configurar el piloto y coordinar recursos comunes; el administrador debe asignar facultad a las cuentas operativas. Esto se muestra como «Coordinación institucional» en la cabecera. No es una aplicación multiempresa ni un servicio web concurrente.
+
+La segunda facultad de `--demo` es ficticia y comparte POO, el docente y el aula para evidenciar los cruces. No representa una malla oficial. Se carga únicamente en una base de demostración nueva; una base existente se conserva.
+
+## Flujo de trabajo
+
+| Área | Qué puedes hacer |
+| --- | --- |
+| Oferta académica | Registrar facultad, carrera, período, materia, nivel y paralelo. Separar teoría y práctica. Estimar paralelos a partir de la demanda. |
+| Recursos | Trabajar con docentes habilitados, aulas, laboratorios, apoyo, capacidad, equipos, bloques, descansos y disponibilidad. |
+| Asignaciones | Crear un borrador, asignar o mover sesiones, validar cruces y escoger una alternativa. |
+| Tutorías y cambios | Añadir tutorías después de completar la carga base del grupo y editar una revisión del horario aprobado. |
+| Consulta | Revisar carga, conflictos, recursos y cambios. Consultar el calendario, filtrar, registrar una aprobación interna y exportar PDF. |
+| Administración | Manejar cuentas, permisos de aprobación y exportación, facultades asociadas, cambios de clave, cabecera institucional, bitácora y copias. |
+
+Registra facultad y materias antes de la carrera y el paralelo. Crea el período antes de sus paralelos y horarios. Registra profesores, espacios y bloques antes de asignar. Usa fechas `AAAA-MM-DD`, franjas como `Lunes 08:00-12:00; Martes 14:00-18:00` y listas como `POO,BD` o `PC,PROYECTOR`.
+
+Al crear un horario, escribe los códigos de los paralelos que desea abarcar o deja el campo vacío para cubrir la oferta del período de tu facultad. En cuentas adscritas, ese alcance se fija al crear el borrador. La aprobación registra un alcance fijo. Para editar una versión aprobada selecciona **Crear revisión**. Al aprobar la revisión, la versión anterior queda en el historial.
+
+La aplicación abre las bases válidas de GEHA v1.2 y actualiza su esquema al iniciar. Para usar una base anterior, conserva una copia y coloca una copia de `geha.db` en la carpeta `data` del proyecto extraído antes del primer inicio.
+
+## Código y sustentación
+
+- [Correspondencia con el UML acordado](docs/correspondencia_uml.md)
+- [Diagramas complementarios de la implementación](docs/uml_implementado.md)
+- [Mapa de clases, métodos y patrones](docs/mapa_archivos_y_metodos.md)
+- [Guía de sustentación y preguntas](docs/guia_sustentacion.md)
+- [Alcance operativo](docs/alcance_y_limites.md)
+- [Verificación de la entrega](docs/validacion.md)
+- UML original del equipo en `diagramas/Modelo_General_Acordado.pdf`.
+
+```powershell
+py demo_poo.py
+py -m unittest discover -s tests -v
+```
+
+Las pruebas trabajan con directorios temporales. Las pruebas de Tkinter requieren una sesión gráfica.
