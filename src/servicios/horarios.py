@@ -147,13 +147,42 @@ class ServicioHorarios:
             horario.validar_tutoria(propuesta, pendientes)
         return d, horario, propuesta, existentes, modelos
 
+    def guardar_clase(self, datos, codigo_anterior=None):
+        with self.transaccion():
+            self.sesion.exigir("materias")
+            if codigo_anterior is not None:
+                codigo_anterior = codigo_valido(codigo_anterior)
+            d, horario, propuesta, existentes, modelos = self._contexto(datos, codigo_anterior)
+            horario.revisar_reglas(propuesta, existentes)
+            horario.revisar_cruces(propuesta, existentes)
+            self.clases.guardar(d, codigo_anterior)
+            self._auditar("Editar sesión" if codigo_anterior else "Añadir sesión", f"{horario.codigo} / {d['codigo']}")
+            return propuesta
 
+    def agregar_tutoria(self, datos, codigo_anterior=None):
+        return self.guardar_clase(dict(datos, tipo="tutoria"), codigo_anterior)
 
 
     def _recursos(self, tipo, modelos):
         return [self._obtener(tipo, fila["codigo"], modelos) for fila in self.catalogos.listar(tipo)]
 
+    def eliminar_clase(self, codigo):
+        with self.transaccion():
+            self.sesion.exigir("materias")
+            fila = self.clases.obtener(codigo_valido(codigo))
+            if fila is None:
+                raise ValueError("Selecciona una sesión existente.")
+            self._horario(fila["horario"]).exigir_borrador()
+            self.clases.eliminar(fila["codigo"])
+            self._auditar("Eliminar sesión", f"{fila['horario']} / {fila['codigo']}")
 
+    def eliminar_horario(self, codigo):
+        with self.transaccion():
+            self.sesion.exigir("materias")
+            horario = self._horario(codigo)
+            horario.exigir_borrador()
+            self.horarios.eliminar(horario.codigo)
+            self._auditar("Eliminar borrador", horario.codigo)
 
 
     def _paralelos(self, horario, modelos):
