@@ -1,0 +1,55 @@
+Batería de GEHA v2.2 en Windows
+
+test_v12_conserva_codigo_sesion_estado_y_referencias (tests.test_entrega.PruebaMigracion.test_v12_conserva_codigo_sesion_estado_y_referencias) ... ok
+test_builder_prototype_y_demanda (tests.test_entrega.PruebasEntrega.test_builder_prototype_y_demanda) ... ok
+test_carga_tutoria_aprobacion_y_consulta (tests.test_entrega.PruebasEntrega.test_carga_tutoria_aprobacion_y_consulta) ... ok
+test_extension_autorizada_y_bloqueo_apoyo (tests.test_entrega.PruebasEntrega.test_extension_autorizada_y_bloqueo_apoyo) ... ok
+test_permisos_copia_restauracion_y_bitacora (tests.test_entrega.PruebasEntrega.test_permisos_copia_restauracion_y_bitacora) ... ok
+test_revision_compara_y_archiva_sin_mutar_el_original (tests.test_entrega.PruebasEntrega.test_revision_compara_y_archiva_sin_mutar_el_original) ... ok
+test_strategy_cambia_la_prioridad_sin_cambiar_reglas (tests.test_entrega.PruebasEntrega.test_strategy_cambia_la_prioridad_sin_cambiar_reglas) ... ok
+test_sugerencias_validas_y_ajustes_operativos (tests.test_entrega.PruebasEntrega.test_sugerencias_validas_y_ajustes_operativos) ... ok
+test_codigo_externo_no_elude_el_servicio (tests.test_facultades.PruebasFacultades.test_codigo_externo_no_elude_el_servicio) ... ok
+test_creacion_resuelve_alcance_vacio_solo_en_su_facultad (tests.test_facultades.PruebasFacultades.test_creacion_resuelve_alcance_vacio_solo_en_su_facultad) ... ok
+test_cruce_de_docente_compartido_entre_facultades (tests.test_facultades.PruebasFacultades.test_cruce_de_docente_compartido_entre_facultades) ... ok
+test_cruce_de_espacio_compartido_entre_facultades (tests.test_facultades.PruebasFacultades.test_cruce_de_espacio_compartido_entre_facultades) ... ok
+test_no_edita_catalogos_de_otra_facultad (tests.test_facultades.PruebasFacultades.test_no_edita_catalogos_de_otra_facultad) ... ok
+test_no_modifica_recurso_usado_por_otra_facultad (tests.test_facultades.PruebasFacultades.test_no_modifica_recurso_usado_por_otra_facultad) ... ok
+test_no_puede_insertar_sesion_con_paralelo_externo (tests.test_facultades.PruebasFacultades.test_no_puede_insertar_sesion_con_paralelo_externo) ... ok
+test_solo_carreras_paralelos_y_horarios_de_su_facultad (tests.test_facultades.PruebasFacultades.test_solo_carreras_paralelos_y_horarios_de_su_facultad) ... ok
+test_acceso_catalogos_horario_y_tema (tests.test_interfaz.PruebasInterfaz.test_acceso_catalogos_horario_y_tema) ... ok
+test_sugerencia_tutoria_versiones_pdf_y_administracion (tests.test_interfaz.PruebasInterfaz.test_sugerencia_tutoria_versiones_pdf_y_administracion) ... ok
+test_contrato_abstracto_no_se_instancia (tests.test_inyeccion.PruebasInyeccion.test_contrato_abstracto_no_se_instancia) ... ok
+test_servicios_funcionan_con_dependencias_en_memoria (tests.test_inyeccion.PruebasInyeccion.test_servicios_funcionan_con_dependencias_en_memoria) ... ok
+test_bloques_contiguos_no_se_cruzan (tests.test_planificacion.PruebasPlanificacion.test_bloques_contiguos_no_se_cruzan) ... ok
+test_carga_maxima_del_profesor (tests.test_planificacion.PruebasPlanificacion.test_carga_maxima_del_profesor) ... ok
+test_cruce_aula (tests.test_planificacion.PruebasPlanificacion.test_cruce_aula) ... ok
+test_cruce_paralelo (tests.test_planificacion.PruebasPlanificacion.test_cruce_paralelo) ... ok
+test_cruce_personal_apoyo (tests.test_planificacion.PruebasPlanificacion.test_cruce_personal_apoyo) ... ok
+test_cruce_profesor_entre_dos_horarios (tests.test_planificacion.PruebasPlanificacion.test_cruce_profesor_entre_dos_horarios) ... ok
+test_descanso_y_disponibilidad (tests.test_planificacion.PruebasPlanificacion.test_descanso_y_disponibilidad) ... ok
+test_edicion_rechazada_conserva_asignacion (tests.test_planificacion.PruebasPlanificacion.test_edicion_rechazada_conserva_asignacion) ... ok
+test_espacios_insuficientes_equipos_y_bloqueos (tests.test_planificacion.PruebasPlanificacion.test_espacios_insuficientes_equipos_y_bloqueos) ... ok
+test_fecha_y_referencias_invalidas (tests.test_planificacion.PruebasPlanificacion.test_fecha_y_referencias_invalidas) ... ok
+test_laboratorio_polimorfismo_y_cupo (tests.test_planificacion.PruebasPlanificacion.test_laboratorio_polimorfismo_y_cupo) ... ok
+test_limite_horas_materia_y_tipo (tests.test_planificacion.PruebasPlanificacion.test_limite_horas_materia_y_tipo) ... ok
+test_permisos_y_desactivacion (tests.test_planificacion.PruebasPlanificacion.test_permisos_y_desactivacion) ... ok
+test_persistencia_edicion_y_composicion (tests.test_planificacion.PruebasPlanificacion.test_persistencia_edicion_y_composicion) ... ok
+test_profesor_no_habilitado_o_no_disponible (tests.test_planificacion.PruebasPlanificacion.test_profesor_no_habilitado_o_no_disponible) ... ok
+test_referencias_no_se_rompen (tests.test_planificacion.PruebasPlanificacion.test_referencias_no_se_rompen) ... ok
+test_sql_parametrizado_duplicados_y_acceso_invalido (tests.test_planificacion.PruebasPlanificacion.test_sql_parametrizado_duplicados_y_acceso_invalido) ... ok
+
+----------------------------------------------------------------------
+Ran 37 tests in 78.381s
+
+OK
+
+Comprobación tras el ajuste final de interfaz y restauración
+
+test_acceso_catalogos_horario_y_tema (tests.test_interfaz.PruebasInterfaz.test_acceso_catalogos_horario_y_tema) ... ok
+test_sugerencia_tutoria_versiones_pdf_y_administracion (tests.test_interfaz.PruebasInterfaz.test_sugerencia_tutoria_versiones_pdf_y_administracion) ... ok
+test_permisos_copia_restauracion_y_bitacora (tests.test_entrega.PruebasEntrega.test_permisos_copia_restauracion_y_bitacora) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 14.920s
+
+OK
