@@ -1,4 +1,6 @@
 """Punto de composición de las dependencias de GEHA."""
+from src.datos.notificaciones import BandejaSQLite
+from src.servicios.notificaciones import CambiosHorario
 from src.datos.administracion import AdministracionSQLite
 from src.datos.conexion import ConexionSQLite
 from src.datos.esquema import CAMPOS
@@ -26,6 +28,11 @@ def crear_servicios(ruta):
     catalogos = ServicioCatalogos(repositorios, constructor, sesion, conexion.transaccion, administracion)
     sugerencias = Sugerencias({"docente": ConservarDocente(), "bloque": ConservarBloque(),
                               "primero": PrimerBloqueDisponible()})
+    bandeja = BandejaSQLite(conexion)
+    cambios = CambiosHorario()
+    cambios.suscribir(bandeja.administradores)
+    cambios.suscribir(bandeja.planificadores)
     horarios = ServicioHorarios(repositorios["horarios"], repositorios["clases"], catalogos, sesion,
-                                conexion.transaccion, administracion, sugerencias, ExportadorReportLab())
+                                conexion.transaccion, administracion, sugerencias, ExportadorReportLab(),
+                                eventos=cambios, bandeja=bandeja)
     return conexion, acceso, catalogos, horarios, sesion
