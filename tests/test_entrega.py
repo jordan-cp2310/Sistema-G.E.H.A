@@ -98,7 +98,37 @@ class PruebasEntrega(unittest.TestCase):
         self.horarios.guardar_clase(practica(), "POO-P")
         self.assertEqual(self.horarios.diagnostico("SW-3A")["conflictos"], [])
 
+    def test_strategy_cambia_la_prioridad_sin_cambiar_reglas(self):
+        profesor = self.catalogos.listar("profesores")[0]
+        profesor["bloqueos"] = "Martes 08:00-09:00"
+        self.catalogos.guardar("profesores", profesor, "DOC1")
+        self.catalogos.guardar("profesores", dict(profesor, codigo="DOC2", nombre="Docente alternativo", bloqueos=""))
+        prioridad_docente = self.horarios.sugerir_opciones(practica(), prioridad="docente")[0]
+        prioridad_bloque = self.horarios.sugerir_opciones(practica(), prioridad="bloque")[0]
+        self.assertEqual((prioridad_docente["profesor"], prioridad_docente["bloque_horario"]), ("DOC1", "LU09"))
+        self.assertEqual((prioridad_bloque["profesor"], prioridad_bloque["bloque_horario"]), ("DOC2", "MA08"))
 
+    def test_extension_autorizada_y_bloqueo_apoyo(self):
+        periodo = self.catalogos.listar("periodos")[0]
+        periodo["jornadas"] += "; Miércoles 12:00-14:00"
+        self.catalogos.guardar("periodos", periodo, "2026-2")
+        self.catalogos.guardar("bloques", {"codigo": "MI12", "dia": "Miércoles", "inicio": "12:00", "fin": "13:00"})
+        for tipo in ("profesores", "personal"):
+            fila = self.catalogos.listar(tipo)[0]
+            fila["disponibilidad"] = fila["disponibilidad"].replace("Miércoles 08:00-12:00", "Miércoles 08:00-14:00")
+            self.catalogos.guardar(tipo, fila, fila["codigo"])
+        datos = practica(bloque_horario="MI12")
+        with self.assertRaisesRegex(ValueError, "jornada"):
+            self.horarios.guardar_clase(datos)
+        paralelo = self.catalogos.listar("paralelos")[0]
+        paralelo["extensiones"] = "Miércoles 12:00-14:00"
+        self.catalogos.guardar("paralelos", paralelo, "3A")
+        apoyo = self.catalogos.listar("personal")[0]
+        apoyo["bloqueos"] = "Miércoles 12:15-12:45"
+        self.catalogos.guardar("personal", apoyo, "TEC1")
+        with self.assertRaisesRegex(ValueError, "apoyo"):
+            self.horarios.guardar_clase(datos)
+        self.horarios.guardar_clase(dict(datos, personal_apoyo=""))
 
 
 
