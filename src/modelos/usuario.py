@@ -24,5 +24,10 @@ class Administrador(Usuario):
 class PlanificadorAcademico(Usuario):
     rol = "planificador"
 
+    def __init__(self, codigo, nombre, cuenta, activo=True, puede_aprobar=True, puede_exportar=True, facultad=None):
+        super().__init__(codigo, nombre, cuenta, activo)
+        self.facultad = facultad
+        self._permisos = {"materias": True, "aprobar": bool(puede_aprobar), "exportar": bool(puede_exportar)}
+
     def permite(self, modulo):
-        return self.activo and modulo == "materias"
+        return self.activo and self._permisos.get(modulo, False)
