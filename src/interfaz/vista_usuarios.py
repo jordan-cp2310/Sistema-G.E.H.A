@@ -45,9 +45,45 @@ class VistaUsuarios(VistaBase):
             self.actualizar()
 
 
+    def al_permisos(self):
+        self.ejecutar(self.permisos)
 
+    def permisos(self):
+        codigo = self.seleccionado()
+        fila = self.filas[codigo]
+        dialogo = Toplevel(self)
+        dialogo.title("Permisos del planificador")
+        dialogo.transient(self.winfo_toplevel())
+        marco = ttk.Frame(dialogo, padding=18)
+        marco.pack(fill="both", expand=True)
+        ttk.Label(marco, text=f"Cuenta {fila['cuenta']}").pack(anchor="w", pady=(0, 8))
+        aprobar = BooleanVar(dialogo, value=fila["puede_aprobar"])
+        exportar = BooleanVar(dialogo, value=fila["puede_exportar"])
+        ttk.Checkbutton(marco, text="Registrar aprobación interna", variable=aprobar).pack(anchor="w")
+        ttk.Checkbutton(marco, text="Exportar horarios a PDF", variable=exportar).pack(anchor="w")
+        def guardar():
+            self.acceso.cambiar_permisos(int(codigo), aprobar.get(), exportar.get())
+            dialogo.destroy()
+            self.actualizar()
 
+        def al_guardar():
+            self.ejecutar(guardar)
 
+        ttk.Button(marco, text="Guardar permisos", command=al_guardar).pack(anchor="e", pady=(12, 0))
+        dialogo.grab_set()
+        dialogo.focus_set()
+
+    def al_restablecer(self):
+        self.ejecutar(self.restablecer)
+
+    def restablecer(self):
+        codigo = int(self.seleccionado())
+        padre = self.winfo_toplevel()
+        clave = simpledialog.askstring("Restablecer contraseña", "Nueva contraseña temporal (mínimo 8 caracteres):",
+                                      show="*", parent=padre)
+        if clave is not None:
+            self.acceso.restablecer_clave(codigo, clave)
+            messagebox.showinfo("Contraseña actualizada", "El planificador puede cambiarla al iniciar sesión.", parent=padre)
 
 
     def al_asignar(self):
