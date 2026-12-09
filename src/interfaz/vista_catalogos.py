@@ -96,6 +96,32 @@ class VistaCatalogos(VistaBase):
             self.construir()
 
 
+    def al_duplicar(self):
+        self.ejecutar(self.duplicar)
 
+    def duplicar(self):
+        origen = self.seleccionado()
+        padre = self.winfo_toplevel()
+        codigo = simpledialog.askstring("Duplicar materia", "Código de la nueva materia:", parent=padre)
+        if codigo is None:
+            return
+        nombre = simpledialog.askstring("Duplicar materia", "Nombre nuevo (opcional):", parent=padre)
+        if nombre is None:
+            return
+        copia = self.catalogos.duplicar_materia(origen, codigo, nombre.strip() or None)
+        self.actualizar()
+        self.tabla.selection_set(copia.codigo)
 
+    def al_estimar(self):
+        self.ejecutar(self.estimar)
 
+    def estimar(self):
+        padre = self.winfo_toplevel()
+        demanda = simpledialog.askinteger("Estimar paralelos", "Total estimado de estudiantes:", minvalue=1, parent=padre)
+        if demanda is None:
+            return
+        cupo = simpledialog.askinteger("Estimar paralelos", "Cupo máximo estimado por paralelo:", minvalue=1, parent=padre)
+        if cupo is not None:
+            cantidad = self.catalogos.estimar_paralelos(demanda, cupo)
+            messagebox.showinfo("Estimación de demanda",
+                                f"Se sugieren {cantidad} paralelos para {demanda} estudiantes.", parent=padre)
