@@ -23,6 +23,11 @@ class ConservarBloque(PrioridadSugerencia):
                 profesor.codigo != propuesta["profesor"])
 
 
+class PrimerBloqueDisponible(PrioridadSugerencia):
+    def orden(self, propuesta, profesor, bloque):
+        return (DIAS.index(bloque.dia), minutos(bloque.inicio))
+
+
 class Sugerencias:
     def __init__(self, estrategias):
         self.estrategias = estrategias
