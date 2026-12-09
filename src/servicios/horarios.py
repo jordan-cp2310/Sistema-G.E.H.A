@@ -310,4 +310,17 @@ class ServicioHorarios:
         horario = self._horario(codigo, clases)
         return horario, sum(clase.duracion for clase in clases)
 
+    def exportar_pdf(self, codigo, ruta, filtros=None):
+        self.sesion.exigir("exportar")
+        fila = self._fila_horario(codigo)
+        if fila["estado"] == "borrador":
+            raise ValueError("Selecciona una versión aprobada o histórica para exportar.")
+        sesiones = self.consultar(codigo, filtros)
+        if not sesiones:
+            raise ValueError("La consulta no tiene sesiones para exportar.")
+        config = self.administracion.leer_configuracion() if self.administracion is not None else {}
+        if self.administracion is not None and self.administracion.es_archivo_activo(ruta):
+            raise ValueError("El archivo PDF debe guardarse fuera de la base activa.")
+        self.exportador.exportar(ruta, fila, sesiones, filtros or {}, config)
+        self._auditar("Exportar PDF", fila["codigo"])
 
