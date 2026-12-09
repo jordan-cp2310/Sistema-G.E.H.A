@@ -279,7 +279,35 @@ class ServicioHorarios:
             self._auditar("Registrar aprobación interna", horario.codigo)
             return horario
 
+    def consultar(self, codigo, filtros=None):
+        self.sesion.exigir("materias")
+        horario = self._horario(codigo)
+        filtros = filtros or {}
+        if set(filtros) - set(FILTROS):
+            raise ValueError("Filtro de horario no reconocido.")
+        modelos = {}
+        resultado = []
+        for fila in self._filas_clases(horario.codigo):
+            clase = self._clase(fila, modelos)
+            bloque = clase.bloque_horario
+            fila.update(dia=bloque.dia, inicio=bloque.inicio, fin=bloque.fin, duracion=bloque.duracion,
+                        facultad=clase.paralelo.carrera.facultad.codigo, carrera=clase.paralelo.carrera.codigo,
+                        nivel=clase.paralelo.nivel, jornada=clase.paralelo.jornada, materia_nombre=clase.materia.nombre,
+                        profesor_nombre=clase.profesor.nombre, aula_nombre=clase.aula.nombre)
+            if all(not valor or str(fila[campo]).casefold() == str(valor).strip().casefold()
+                   for campo, valor in filtros.items()):
+                resultado.append(fila)
+        return sorted(resultado, key=orden_semanal)
 
+    def listar_clases(self, horario):
+        return self.consultar(horario)
 
+    def resumen(self, codigo):
+        self.sesion.exigir("materias")
+        self._fila_horario(codigo)
+        modelos = {}
+        clases = [self._clase(fila, modelos) for fila in self._filas_clases(codigo_valido(codigo))]
+        horario = self._horario(codigo, clases)
+        return horario, sum(clase.duracion for clase in clases)
 
 
