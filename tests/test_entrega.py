@@ -130,7 +130,56 @@ class PruebasEntrega(unittest.TestCase):
             self.horarios.guardar_clase(datos)
         self.horarios.guardar_clase(dict(datos, personal_apoyo=""))
 
+    def test_permisos_copia_restauracion_y_bitacora(self):
+        self.assertIsInstance(self.sesion.usuario, PlanificadorAcademico)
+        self.assertEqual(self.sesion.usuario.facultad, "FCT")
+        with self.assertRaises(PermissionError):
+            self.acceso.guardar_copia(self.carpeta / "no.db")
+        self._aprobar()
+        admin = self.acceso.iniciar_sesion("admin", "AdminGeha2026")
+        self.assertIsInstance(admin, Administrador)
+        with self.assertRaises(PermissionError):
+            self.horarios.registrar_aprobacion("SW-3A")
+        cuenta = self.acceso.listar_planificadores()[0]["codigo"]
+        self.acceso.cambiar_permisos(cuenta, False, False)
+        self.acceso.iniciar_sesion("plan", "PlanGeha2026")
+        with self.assertRaises(PermissionError):
+            self.horarios.exportar_pdf("SW-3A", self.carpeta / "no.pdf")
+        with self.assertRaises(PermissionError):
+            self.horarios.registrar_aprobacion("SW-3A")
+        self.acceso.iniciar_sesion("admin", "AdminGeha2026")
+        copia = self.carpeta / "respaldo.db"
+        self.acceso.guardar_copia(copia)
+        with self.assertRaisesRegex(ValueError, "distinta"):
+            self.acceso.guardar_copia(self.ruta)
+        malo = self.carpeta / "invalido.db"
+        malo.write_text("Esto no es GEHA")
+        with self.assertRaises(ValueError):
+            self.acceso.recuperar_copia(malo)
+        self.acceso.cambiar_configuracion("Edición posterior", "Otro campus")
+        self.acceso.restablecer_clave(cuenta, "ClaveTemporal123")
+        self.acceso.recuperar_copia(copia)
+        self.assertIsNone(self.sesion.usuario)
+        self.acceso.iniciar_sesion("plan", "PlanGeha2026")
+        self.acceso.cambiar_clave("PlanGeha2026", "ClavePropia444")
+        self.acceso.iniciar_sesion("plan", "ClavePropia444")
+        self.acceso.iniciar_sesion("admin", "AdminGeha2026")
+        self.assertIn("Eloy Alfaro", self.acceso.configuracion()["institucion"])
+        eventos = {fila["accion"] for fila in self.acceso.bitacora()}
+        self.assertTrue({"Recuperar respaldo", "Registrar aprobación interna", "Cambiar contraseña"} <= eventos)
 
+    def test_builder_prototype_y_demanda(self):
+        copia = self.catalogos.duplicar_materia("POO", "POO-COPIA")
+        self.assertEqual((copia.nivel, copia.horas_semanales), (3, 2))
+        otra = self.catalogos.duplicar_materia("POO", "POO-DS", "Diseño")
+        self.assertEqual(otra.nombre, "Diseño")
+        self.assertEqual(self.catalogos.obtener_objeto("materias", "POO").nombre,
+                         "Programación Orientada a Objetos")
+        with self.assertRaises(ValueError):
+            self.catalogos.duplicar_materia("POO", "POO")
+        with self.assertRaises(ValueError):
+            MateriaBuilder().con_identidad("P", "Parcial").construir()
+        self.assertEqual(self.catalogos.estimar_paralelos(91, 30), 4)
 
 
 class PruebaMigracion(unittest.TestCase):
