@@ -59,10 +59,44 @@ class ServicioAcceso:
         if self.administracion is not None:
             self.administracion.registrar(self.sesion.usuario.codigo, accion, detalle)
 
+    def listar_facultades(self):
+        self.sesion.exigir("usuarios")
+        return self.usuarios.listar_facultades()
 
+    def asignar_facultad(self, codigo, facultad):
+        with self.transaccion():
+            self.sesion.exigir("usuarios")
+            facultad = codigo_valido(facultad)
+            if not any(fila["codigo"] == facultad for fila in self.usuarios.listar_facultades()):
+                raise ValueError("Selecciona una facultad registrada.")
+            self.usuarios.asignar_facultad(codigo, facultad)
+            self._auditar("Asignar facultad", f"Cuenta {codigo} → {facultad}")
 
+    def cambiar_permisos(self, codigo, aprobar, exportar):
+        with self.transaccion():
+            self.sesion.exigir("usuarios")
+            self.usuarios.cambiar_permisos(codigo, aprobar, exportar)
+            self._auditar("Cambiar permisos", f"Cuenta {codigo}: aprobar={aprobar}, exportar={exportar}")
 
+    def cambiar_clave(self, anterior, nueva):
+        with self.transaccion():
+            actual = self.sesion.usuario
+            if actual is None:
+                raise PermissionError("Inicia sesión para cambiar tu contraseña.")
+            fila = self.usuarios.obtener(actual.codigo)
+            if not fila or not fila["activo"] or not self.seguridad.comprobar(anterior, fila["clave_protegida"]):
+                raise ValueError("La contraseña actual es incorrecta o la cuenta está desactivada.")
+            self.usuarios.cambiar_clave(actual.codigo, self.seguridad.proteger(nueva))
+            self._auditar("Cambiar contraseña", actual.cuenta)
 
+    def restablecer_clave(self, codigo, nueva):
+        with self.transaccion():
+            self.sesion.exigir("usuarios")
+            fila = self.usuarios.obtener(codigo)
+            if fila is None or fila["rol"] != "planificador":
+                raise ValueError("Selecciona una cuenta de planificador.")
+            self.usuarios.cambiar_clave(codigo, self.seguridad.proteger(nueva))
+            self._auditar("Restablecer contraseña", fila["cuenta"])
 
 
 
