@@ -1,4 +1,5 @@
 """Coordina las operaciones de planificación, revisión y consulta."""
+from src.servicios.notificaciones import CambioHorario
 from contextlib import nullcontext
 from datetime import datetime, timezone
 from uuid import uuid4
@@ -11,7 +12,7 @@ from src.servicios.revision_horarios import FILTROS, comparar_versiones, orden_s
 
 class ServicioHorarios:
     def __init__(self, horarios, clases, catalogos, sesion, transaccion=nullcontext,
-                 administracion=None, sugerencias=None, exportador=None):
+                 administracion=None, sugerencias=None, exportador=None, eventos=None, bandeja=None):
         self.horarios = horarios
         self.clases = clases
         self.catalogos = catalogos
@@ -20,6 +21,8 @@ class ServicioHorarios:
         self.administracion = administracion
         self.sugerencias = sugerencias
         self.exportador = exportador
+        self.eventos = eventos
+        self.bandeja = bandeja
 
     def listar(self):
         self.sesion.exigir("materias")
@@ -253,6 +256,22 @@ class ServicioHorarios:
         carga["cambios"] = comparar_versiones(self._filas_clases(horario.origen), filas) if horario.origen else []
         return carga
 
+    def listar_notificaciones(self):
+        usuario = self.sesion.usuario
+        if usuario is None or not usuario.activo:
+            raise PermissionError("Inicia sesión para consultar tus notificaciones.")
+        return self.bandeja.listar(usuario.codigo) if self.bandeja else []
+
+    def _notificar_estado(self, codigo, estado, paralelos):
+        if not self.eventos:
+            return
+        facultades = {self.catalogos.constructor.obtener("paralelos", p).carrera.facultad.codigo
+                      for p in paralelos}
+        facultad = next(iter(facultades)) if len(facultades) == 1 else None
+        self.eventos.publicar(CambioHorario(
+            codigo, estado, facultad, datetime.now(timezone.utc).isoformat(timespec="seconds")
+        ))
+
     def registrar_aprobacion(self, codigo):
         with self.transaccion():
             self.sesion.exigir("aprobar")
@@ -268,6 +287,7 @@ class ServicioHorarios:
                     continue
                 if fila["raiz"] == horario.raiz:
                     self.horarios.guardar(dict(fila, estado="histórico"), fila["codigo"])
+                    self._notificar_estado(fila["codigo"], "histórico", lista_textos(fila["paralelos"]))
                 elif set(revision["paralelos"]).intersection(lista_textos(fila["paralelos"])):
                     raise ValueError("Otro horario vigente ya cubre uno de los paralelos seleccionados.")
             horario.paralelos = tuple(revision["paralelos"])
@@ -275,6 +295,7 @@ class ServicioHorarios:
             fecha = datetime.now(timezone.utc).isoformat(timespec="seconds")
             self.horarios.guardar(self._datos_horario(horario, self.sesion.usuario.codigo, fecha), horario.codigo)
             self._auditar("Registrar aprobación interna", horario.codigo)
+            self._notificar_estado(horario.codigo, "aprobado", horario.paralelos)
             return horario
 
     def consultar(self, codigo, filtros=None):
