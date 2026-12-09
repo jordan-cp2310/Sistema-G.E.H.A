@@ -1,1 +1,0 @@
-"""Persistencia local con SQLite."""

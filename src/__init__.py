@@ -1,0 +1,1 @@
+"""GEHA: aplicación académica local."""
