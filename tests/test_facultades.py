@@ -58,6 +58,20 @@ class PruebasFacultades(unittest.TestCase):
         with self.assertRaises(PermissionError):
             self.catalogos.guardar("paralelos", datos, "EXT-A")
 
+    def test_cruce_de_espacio_compartido_entre_facultades(self):
+        with self.assertRaisesRegex(ValueError, "Cruce de espacio"):
+            self.horarios.guardar_clase(clase())
+        self.assertEqual(self.horarios.listar_clases("H"), [])
 
+    def test_cruce_de_docente_compartido_entre_facultades(self):
+        with self.assertRaisesRegex(ValueError, "Cruce de profesor"):
+            self.horarios.guardar_clase(clase(profesor="PRO2", aula="LAB"))
 
+    def test_no_modifica_recurso_usado_por_otra_facultad(self):
+        datos = dict(self.catalogos.repositorios["espacios"].obtener("AU"), capacidad=10)
+        with self.assertRaisesRegex(PermissionError, "compartido"):
+            self.catalogos.guardar("espacios", datos, "AU")
 
+    def test_no_puede_insertar_sesion_con_paralelo_externo(self):
+        with self.assertRaises(PermissionError):
+            self.horarios.guardar_clase(clase(paralelo="EXT-A", bloque="B2"))
