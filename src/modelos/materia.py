@@ -1,10 +1,15 @@
+from copy import copy
+from typing import overload
+
+from src.modelos.validaciones import codigo_valido
+
+
 class Materia:
     def __init__(self, codigo, nombre, nivel, horas_teoria, horas_practica):
-        self.codigo = codigo.strip().upper()
+        self.codigo = codigo_valido(codigo)
         self.nombre = nombre
         self.nivel = nivel
-        self.horas_teoria = horas_teoria
-        self.horas_practica = horas_practica
+        self.cambiar_horas(horas_teoria, horas_practica)
         self.validar()
 
     @property
@@ -47,5 +52,27 @@ class Materia:
     def cambiar_horas(self, teoria, practica):
         # Validar antes de cambiar evita dejar el objeto a medio modificar.
         self.revisar_horas(teoria, practica)
-        self.horas_teoria = teoria
-        self.horas_practica = practica
+        self._horas_teoria = teoria
+        self._horas_practica = practica
+
+    @property
+    def horas_teoria(self):
+        return self._horas_teoria
+
+    @property
+    def horas_practica(self):
+        return self._horas_practica
+
+    @overload
+    def duplicar(self, codigo: str) -> "Materia": ...
+
+    @overload
+    def duplicar(self, codigo: str, nombre: str) -> "Materia": ...
+
+    def duplicar(self, codigo, nombre=None):
+        # Prototype: una materia concreta conserva el nivel y su carga base.
+        copia = copy(self)
+        copia.codigo = codigo_valido(codigo)
+        if nombre is not None:
+            copia.cambiar_nombre(nombre)
+        return copia
