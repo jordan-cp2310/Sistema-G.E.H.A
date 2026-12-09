@@ -136,11 +136,35 @@ class Asignaciones(VistaBase):
                 self.formulario.escribir(fila)
                 return
 
+    def al_guardar(self):
+        self.ejecutar(self.guardar)
+
+    def guardar(self):
+        d = self.formulario.leer()
+        d["horario"] = self.selector.get()
+        if d["tipo"] == "tutoria":
+            self.horarios.agregar_tutoria(d, self.codigo_anterior)
+        else:
+            self.horarios.guardar_clase(d, self.codigo_anterior)
+        self.actualizar()
+        self.estado.configure(text="Sesión guardada después de revisar reglas y cruces.")
+
+    def al_eliminar(self):
+        self.ejecutar(self.eliminar)
+
+    def eliminar(self):
+        codigo = self.seleccionado()
+        if messagebox.askyesno("Eliminar sesión","¿Eliminar esta clase del horario?",parent=self.winfo_toplevel()):
+            self.horarios.eliminar_clase(codigo)
+            self.actualizar()
 
 
 
 
+    def al_sugerir(self):
+        self.ejecutar(self.abrir_sugerencias)
 
-
-
-
+    def abrir_sugerencias(self):
+        d = self.formulario.leer()
+        d["horario"] = self.selector.get()
+        VistaSugerencias(self, self.horarios, d, self.codigo_anterior, self.formulario.escribir)
