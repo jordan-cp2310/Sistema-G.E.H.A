@@ -40,6 +40,8 @@ class Tema:
         s.configure("Titulo.TLabel", font=(self.fuente, 22, "bold"))
         s.configure("Card.TLabel", background=c["tarjeta"])
         s.configure("Muted.Card.TLabel", foreground=c["suave"])
+        s.configure("Warning.Card.TLabel", foreground="#A9233B" if self.nombre == "claro" else "#FF9AAF",
+                    font=(self.fuente, 13, "bold"))
         s.configure("Heading.Card.TLabel", font=(self.fuente, 13, "bold"))
         s.configure("Number.Card.TLabel", font=(self.fuente, 25, "bold"), foreground=c["texto"])
         s.configure("Sidebar.TFrame", background="#102C3A")
