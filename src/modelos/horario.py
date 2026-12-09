@@ -33,7 +33,15 @@ class Horario:
         if self.estado != "borrador":
             raise ValueError("La versión está protegida. Crea una revisión para realizar cambios.")
 
+    def crear_revision(self, codigo, responsable):
+        if self.estado != "aprobado":
+            raise ValueError("Selecciona la versión aprobada vigente para crear una revisión.")
+        return Horario(codigo, self.nombre, self.periodo, responsable, self.version + 1,
+                       raiz=self.raiz, origen=self.codigo, paralelos=self.paralelos)
 
+    def registrar_aprobacion(self):
+        self.exigir_borrador()
+        self._estado = "aprobado"
 
     def agregar_clase(self, clase):
         self.exigir_borrador()
