@@ -78,6 +78,12 @@ class PruebasEntrega(unittest.TestCase):
         self.horarios.registrar_aprobacion(revision.codigo)
         estados = {fila["codigo"]: fila["estado"] for fila in self.horarios.listar()}
         self.assertEqual(estados, {"SW-3A": "histórico", "SW-R2": "aprobado"})
+        esperado = [("SW-R2", "aprobado"), ("SW-3A", "histórico"), ("SW-3A", "aprobado")]
+        for cuenta, clave in (("plan", "PlanGeha2026"), ("admin", "AdminGeha2026")):
+            self.acceso.iniciar_sesion(cuenta, clave)
+            avisos = [(fila["horario"], fila["estado"]) for fila in self.horarios.listar_notificaciones()]
+            self.assertEqual(avisos, esperado)
+        self.acceso.iniciar_sesion("plan", "PlanGeha2026")
         self.assertEqual(self.horarios.consultar("SW-3A", {"aula": "LAB1"})[0]["bloque_horario"], "MA08")
         self.assertEqual(self.horarios.consultar("SW-R2", {"aula": "LAB1"})[0]["bloque_horario"], "MI08")
 
