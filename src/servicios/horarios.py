@@ -196,6 +196,21 @@ class ServicioHorarios:
             self.horarios.eliminar(horario.codigo)
             self._auditar("Eliminar borrador", horario.codigo)
 
+    def crear_revision(self, origen, codigo):
+        with self.transaccion():
+            self.sesion.exigir("materias")
+            base = self._horario(origen)
+            nuevo = base.crear_revision(codigo, self.sesion.usuario.codigo)
+            if any(fila["raiz"] == base.raiz and fila["estado"] == "borrador" for fila in self.horarios.listar()):
+                raise ValueError("Ya existe un borrador de revisión para este horario.")
+            self.horarios.guardar(self._datos_horario(nuevo))
+            for fila in self._filas_clases(base.codigo):
+                codigo_clase = f"{nuevo.codigo}/{fila['referencia']}"
+                if self.clases.obtener(codigo_clase) is not None:
+                    codigo_clase = f"{nuevo.codigo}/{uuid4().hex.upper()}"
+                self.clases.guardar(dict(fila, codigo=codigo_clase, horario=nuevo.codigo))
+            self._auditar("Crear revisión", f"{base.codigo} → {nuevo.codigo}")
+            return nuevo
 
     def _paralelos(self, horario, modelos):
         if horario.paralelos:
@@ -240,6 +255,29 @@ class ServicioHorarios:
         carga["cambios"] = comparar_versiones(self._filas_clases(horario.origen), filas) if horario.origen else []
         return carga
 
+    def registrar_aprobacion(self, codigo):
+        with self.transaccion():
+            self.sesion.exigir("aprobar")
+            horario = self._horario(codigo)
+            horario.exigir_borrador()
+            revision = self.diagnostico(codigo)
+            if not revision["paralelos"] or revision["sin_oferta"] or not revision["previstos"]:
+                raise ValueError("Registra la oferta académica de todos los paralelos del horario.")
+            if revision["pendientes"] or revision["conflictos"]:
+                raise ValueError("Resuelve las horas pendientes y los conflictos antes de aprobar.")
+            for fila in self.horarios.listar():
+                if fila["estado"] != "aprobado" or fila["periodo"] != horario.periodo.codigo:
+                    continue
+                if fila["raiz"] == horario.raiz:
+                    self.horarios.guardar(dict(fila, estado="histórico"), fila["codigo"])
+                elif set(revision["paralelos"]).intersection(lista_textos(fila["paralelos"])):
+                    raise ValueError("Otro horario vigente ya cubre uno de los paralelos seleccionados.")
+            horario.paralelos = tuple(revision["paralelos"])
+            horario.registrar_aprobacion()
+            fecha = datetime.now(timezone.utc).isoformat(timespec="seconds")
+            self.horarios.guardar(self._datos_horario(horario, self.sesion.usuario.codigo, fecha), horario.codigo)
+            self._auditar("Registrar aprobación interna", horario.codigo)
+            return horario
 
 
 
