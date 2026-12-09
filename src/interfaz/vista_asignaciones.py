@@ -2,6 +2,7 @@ from tkinter import ttk, messagebox
 from src.interfaz.vista_base import VistaBase
 from src.interfaz.formulario import Formulario
 from src.interfaz.desplazable import FormularioDesplazable
+from src.modelos.validacion_asignacion import CruceHorario
 from src.interfaz.vista_sugerencias import VistaSugerencias
 from src.interfaz.catalogos_config import CAMPOS_CLASE, campos_con_opciones
 
@@ -142,10 +143,15 @@ class Asignaciones(VistaBase):
     def guardar(self):
         d = self.formulario.leer()
         d["horario"] = self.selector.get()
-        if d["tipo"] == "tutoria":
-            self.horarios.agregar_tutoria(d, self.codigo_anterior)
-        else:
-            self.horarios.guardar_clase(d, self.codigo_anterior)
+        try:
+            if d["tipo"] == "tutoria":
+                self.horarios.agregar_tutoria(d, self.codigo_anterior)
+            else:
+                self.horarios.guardar_clase(d, self.codigo_anterior)
+        except CruceHorario as choque:
+            VistaSugerencias(self, self.horarios, d, self.codigo_anterior,
+                             self.formulario.escribir, choque=choque)
+            return
         self.actualizar()
         self.estado.configure(text="Sesión guardada después de revisar reglas y cruces.")
 
