@@ -153,8 +153,7 @@ class ServicioHorarios:
             if codigo_anterior is not None:
                 codigo_anterior = codigo_valido(codigo_anterior)
             d, horario, propuesta, existentes, modelos = self._contexto(datos, codigo_anterior)
-            horario.revisar_reglas(propuesta, existentes)
-            horario.revisar_cruces(propuesta, existentes)
+            horario.validar_asignacion(propuesta, existentes)
             self.clases.guardar(d, codigo_anterior)
             self._auditar("Editar sesión" if codigo_anterior else "Añadir sesión", f"{horario.codigo} / {d['codigo']}")
             return propuesta
@@ -235,8 +234,7 @@ class ServicioHorarios:
         for propuesta in propios:
             restantes = externos + [clase for clase in propios if clase is not propuesta]
             try:
-                horario.revisar_reglas(propuesta, restantes)
-                horario.revisar_cruces(propuesta, restantes)
+                horario.validar_asignacion(propuesta, restantes)
             except ValueError as error:
                 conflictos.append((propuesta.codigo, str(error)))
         return conflictos
