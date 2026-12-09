@@ -56,9 +56,9 @@ class PruebasInterfaz(unittest.TestCase):
                 pulsar(panel,"Guardar clase")
                 self.assertEqual(len(horarios.listar_clases("H")),1)
                 panel.formulario.escribir(clase("C2",bloque="B3"))
-                with patch("src.interfaz.vista_base.messagebox.showwarning") as aviso:
-                    pulsar(panel,"Guardar clase")
-                    aviso.assert_called_once()
+                pulsar(panel, "Guardar clase")
+                choque = next(w for w in panel.winfo_children() if isinstance(w, tk.Toplevel))
+                pulsar(choque, "Volver a la asignación")
                 self.assertEqual(len(horarios.listar_clases("H")),1)
                 panel.tabla.selection_set("C1")
                 panel.cargar()
@@ -94,11 +94,10 @@ class PruebasInterfaz(unittest.TestCase):
             panel = vista.asignaciones
             vista.pestanas.select(panel)
             panel.formulario.escribir(practica(bloque_horario="LU08"))
-            with patch("src.interfaz.vista_base.messagebox.showwarning") as aviso:
-                pulsar(panel, "Guardar clase")
-                self.assertIn("Cruce", aviso.call_args.args[1])
-            pulsar(panel, "Sugerir opciones")
+            pulsar(panel, "Guardar clase")
             sugerencias = next(widget for widget in panel.winfo_children() if isinstance(widget, tk.Toplevel))
+            self.assertIn("Resolver cruce", [w.cget("text") for w in sugerencias.panel.winfo_children()
+                                             if isinstance(w, ttk.Label)])
             sugerencias.panel.tabla.selection_set("0")
             pulsar(sugerencias, "Aplicar a formulario")
             self.assertEqual(panel.formulario.leer()["bloque_horario"], "LU09")
